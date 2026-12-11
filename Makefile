@@ -69,8 +69,11 @@ KLANGLIB_OS_PIC_OBJS = $(patsubst %.o, %.pic.o, $(KLANGLIB_OS_OBJS))
 KLANGLIB_GC_OBJS = $(OBJ_DIR)kllib_gc.o
 KLANGLIB_GC_PIC_OBJS = $(patsubst %.o, %.pic.o, $(KLANGLIB_GC_OBJS))
 
+KLANGLIB_MATH_OBJS = $(OBJ_DIR)kllib_math.o
+KLANGLIB_MATH_PIC_OBJS = $(patsubst %.o, %.pic.o, $(KLANGLIB_MATH_OBJS))
 
-KLANGLIBS_A = $(LIB_DIR)traceback.a $(LIB_DIR)runtime_compiler.a $(LIB_DIR)basic.a $(LIB_DIR)stream.a $(LIB_DIR)string.a $(LIB_DIR)rtcpl_wrapper.a $(LIB_DIR)print.a $(LIB_DIR)cast.a $(LIB_DIR)os.a $(LIB_DIR)gc.a
+
+KLANGLIBS_A = $(LIB_DIR)traceback.a $(LIB_DIR)runtime_compiler.a $(LIB_DIR)basic.a $(LIB_DIR)stream.a $(LIB_DIR)string.a $(LIB_DIR)rtcpl_wrapper.a $(LIB_DIR)print.a $(LIB_DIR)cast.a $(LIB_DIR)os.a $(LIB_DIR)gc.a $(LIB_DIR)math.a
 KLANGLIBS_SO = $(patsubst %.a, %.so, $(KLANGLIBS_A))
 
 
@@ -115,6 +118,9 @@ $(LIB_DIR)os.so : $(KLANGLIB_OS_PIC_OBJS) $(LIB_DIR)klang.dll | create_dir
 $(LIB_DIR)gc.so : $(KLANGLIB_GC_PIC_OBJS) $(LIB_DIR)klang.dll | create_dir
 	$(CC) -shared $(CFLAGS) -o $@ $^
 
+$(LIB_DIR)math.so : $(KLANGLIB_MATH_PIC_OBJS) $(LIB_DIR)klang.dll | create_dir
+	$(CC) -shared $(CFLAGS) -o $@ $^ -lm
+
 endif
 
 ifeq ($(PLATFORM), Linux)
@@ -158,6 +164,9 @@ $(LIB_DIR)os.so : $(KLANGLIB_OS_PIC_OBJS) | create_dir
 
 $(LIB_DIR)gc.so : $(KLANGLIB_GC_PIC_OBJS) | create_dir
 	$(CC) -shared $(CFLAGS) -o $@ $^
+
+$(LIB_DIR)math.so : $(KLANGLIB_MATH_PIC_OBJS) | create_dir
+	$(CC) -shared $(CFLAGS) -o $@ $^ -lm
 
 endif
 
@@ -205,6 +214,9 @@ $(LIB_DIR)os.a : $(KLANGLIB_OS_OBJS) | create_dir
 	$(AR) $@ $^
 
 $(LIB_DIR)gc.a : $(KLANGLIB_GC_OBJS) | create_dir
+	$(AR) $@ $^
+
+$(LIB_DIR)math.a : $(KLANGLIB_MATH_OBJS) | create_dir
 	$(AR) $@ $^
 
 endif

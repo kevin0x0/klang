@@ -6,6 +6,7 @@
 #include "include/value/klvalue.h"
 #include "include/vm/klexception.h"
 #include <string.h>
+#include <ctype.h>
 
 
 static KlException join_raw(KlState* state, size_t nval, KlValue* vals, KlValue* result);
@@ -13,6 +14,10 @@ static KlException slice(KlState* state);
 static KlException find(KlState* state);
 static KlException join(KlState* state);
 static KlException split(KlState* state);
+static KlException replace(KlState* state);
+static KlException trim(KlState* state);
+static KlException toupper_(KlState* state);
+static KlException tolower_(KlState* state);
 
 static KlException utf8idx(KlState* state);
 static KlException utf8len(KlState* state);
@@ -52,6 +57,22 @@ KlException KLCONFIG_LIBRARY_STRING_ENTRYFUNCNAME(KlState* state) {
 
   KLAPI_PROTECT(klapi_setstring(state, -2, "split"));
   klapi_setcfunc(state, -1, split);
+  KLAPI_PROTECT(klapi_class_newshared_method(state, strclass, klapi_getstring(state, -2)));
+
+  KLAPI_PROTECT(klapi_setstring(state, -2, "replace"));
+  klapi_setcfunc(state, -1, replace);
+  KLAPI_PROTECT(klapi_class_newshared_method(state, strclass, klapi_getstring(state, -2)));
+
+  KLAPI_PROTECT(klapi_setstring(state, -2, "trim"));
+  klapi_setcfunc(state, -1, trim);
+  KLAPI_PROTECT(klapi_class_newshared_method(state, strclass, klapi_getstring(state, -2)));
+
+  KLAPI_PROTECT(klapi_setstring(state, -2, "upper"));
+  klapi_setcfunc(state, -1, toupper_);
+  KLAPI_PROTECT(klapi_class_newshared_method(state, strclass, klapi_getstring(state, -2)));
+
+  KLAPI_PROTECT(klapi_setstring(state, -2, "lower"));
+  klapi_setcfunc(state, -1, tolower_);
   KLAPI_PROTECT(klapi_class_newshared_method(state, strclass, klapi_getstring(state, -2)));
 
   KLAPI_PROTECT(klapi_setstring(state, -2, "utf8len"));
@@ -255,3 +276,96 @@ static KlException utf8len(KlState* state) {
   klapi_setint(state, -1, count);
   return klapi_return(state, 1);
 }
+
+static KlException replace(KlState* state) {
+  if (kl_unlikely(klapi_narg(state) != 3))
+    return klapi_throw_internal(state, KL_E_ARGNO, "expected exactly two arguments(old, new)");
+  if (kl_unlikely(!klapi_checkstringb(state, 0) || !klapi_checkstringb(state, 1) || !klapi_checkstringb(state, 2)))
+    return klapi_throw_internal(state, KL_E_TYPE, "expected three strings");
+  KlString* self = klapi_getstringb(state, 0);
+  KlString* oldstr = klapi_getstringb(state, 1);
+  KlString* newstr = klapi_getstringb(state, 2);
+  const char* text = klstring_content(self);
+  size_t textlen = klstring_length(self);
+  const char* old = klstring_content(oldstr);
+  size_t oldlen = klstring_length(oldstr);
+  const char* new = klstring_content(newstr);
+  size_t newlen = klstring_length(newstr);
+
+  if (kl_unlikely(oldlen == 0))
+    return klapi_throw_internal(state, KL_E_INVLD, "empty pattern");
+
+  size_t count = 0;
+  const char* p = text;
+  while ((p = strstr(p, old))) { ++count; p += oldlen; }
+
+  size_t reslen = textlen + count * (newlen - oldlen);
+  KlMM* klmm = klstate_getmm(state);
+  char* buf = (char*)klmm_alloc(klmm, reslen + 1);
+  if (kl_unlikely(!buf))
+    return klapi_throw_internal(state, KL_E_OOM, "out of memory while replacing");
+  char* q = buf;
+  p = text;
+  const char* last = text;
+  while ((p = strstr(last, old))) {
+    size_t seg = p - last;
+    memcpy(q, last, seg); q += seg;
+    memcpy(q, new, newlen); q += newlen;
+    last = p + oldlen;
+  }
+  memcpy(q, last, text + textlen - last);
+  q += text + textlen - last;
+  *q = '\0';
+
+  KlString* res = klstrpool_new_string_buf(klstate_strpool(state), buf, reslen);
+  klmm_free(klmm, buf, reslen + 1);
+  if (kl_unlikely(!res))
+    return klapi_throw_internal(state, KL_E_OOM, "out of memory while creating string");
+  klapi_setobj(state, -1, res, klvalue_getstringtype(res));
+  return klapi_return(state, 1);
+}
+
+static KlException trim(KlState* state) {
+  if (kl_unlikely(klapi_narg(state) != 1))
+    return klapi_throw_internal(state, KL_E_ARGNO, "expected exactly no argument");
+  if (kl_unlikely(!klapi_checkstringb(state, 0)))
+    return klapi_throw_internal(state, KL_E_TYPE, "expected string");
+  KlString* str = klapi_getstringb(state, 0);
+  const char* text = klstring_content(str);
+  size_t len = klstring_length(str);
+  const char* begin = text;
+  const char* end = text + len;
+  while (begin < end && (*begin == ' ' || *begin == '\t' || *begin == '\n' || *begin == '\r')) ++begin;
+  while (end > begin && (end[-1] == ' ' || end[-1] == '\t' || end[-1] == '\n' || end[-1] == '\r')) --end;
+  KlString* res = klstrpool_new_string_buf(klstate_strpool(state), begin, end - begin);
+  if (kl_unlikely(!res))
+    return klapi_throw_internal(state, KL_E_OOM, "out of memory while creating string");
+  klapi_setobj(state, -1, res, klvalue_getstringtype(res));
+  return klapi_return(state, 1);
+}
+
+static KlException caseconv(KlState* state, bool toupper_) {
+  if (kl_unlikely(klapi_narg(state) != 1))
+    return klapi_throw_internal(state, KL_E_ARGNO, "expected exactly no argument");
+  if (kl_unlikely(!klapi_checkstringb(state, 0)))
+    return klapi_throw_internal(state, KL_E_TYPE, "expected string");
+  KlString* str = klapi_getstringb(state, 0);
+  const char* text = klstring_content(str);
+  size_t len = klstring_length(str);
+  KlMM* klmm = klstate_getmm(state);
+  char* buf = (char*)klmm_alloc(klmm, len + 1);
+  if (kl_unlikely(!buf))
+    return klapi_throw_internal(state, KL_E_OOM, "out of memory");
+  for (size_t i = 0; i < len; ++i)
+    buf[i] = toupper_ ? (char)toupper((unsigned char)text[i]) : (char)tolower((unsigned char)text[i]);
+  buf[len] = '\0';
+  KlString* res = klstrpool_new_string_buf(klstate_strpool(state), buf, len);
+  klmm_free(klmm, buf, len + 1);
+  if (kl_unlikely(!res))
+    return klapi_throw_internal(state, KL_E_OOM, "out of memory while creating string");
+  klapi_setobj(state, -1, res, klvalue_getstringtype(res));
+  return klapi_return(state, 1);
+}
+
+static KlException toupper_(KlState* state) { return caseconv(state, true); }
+static KlException tolower_(KlState* state) { return caseconv(state, false); }

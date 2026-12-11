@@ -1,20 +1,34 @@
+# NOTE:
+#    The semicolon separating statement is optional but is strongly suggested
+#    because the code would be highly ambiguous without semicolons and the
+#    compiler possibly generate code that do things you don't mean to do and
+#    cause a bunch of runtime error.
+
+comment                 : regular expression: --[^\n]*\n
+
 expression              : binary_expression
                         | binary_expression 'where' statement_block
-                        | binary_expression ':=' expression
-                        | binary_expression '<<' expression_list
-                        | binary_expression '=>' statement_block
+                        | walrus_expression
+                        | append_expression
+                        | case_of_expression
+                        | 'yield' expression_list
+                        ;
+
+walrus_expression       : binary_expression ':=' expression
+
+append_expression       : binary_expression '<<' expression_list
+
+function_expression     : binary_expression '=>' statement_block
                         | binary_expression '->' expression
                         | '=>' statement_block
                         | '->' expression
-                        | 'yield' expression_list
-                        | 'async' expression
-                        | case_expression
-                        ;
+
+closure_expression      : 'async' expression
 
 pattern                 : expression
                         ;
 
-case_expression         : 'case' expression 'of' case_list
+case_of_expression      : 'case' expression 'of' case_list
                         ;
 
 case_list               : pattern '=' expression
@@ -36,7 +50,7 @@ binary_expression       : prefix_expression
                         | binary_expression '!=' binary_expression
                         | binary_expression binop_is    binary_expression
                         | binary_expression binop_isnot binary_expression
-                        | binary_expression '..' binary_expression
+                        | binary_expression '..' binary_expression      # string concatenation
                         | binary_expression '+'  binary_expression
                         | binary_expression '-'  binary_expression
                         | binary_expression '*'  binary_expression
@@ -47,7 +61,7 @@ binary_expression       : prefix_expression
 
 prefix_expression       : postfix_expression
                         | '-' prefix_expression
-                        | '$' prefix_expression
+                        | '$' prefix_expression                         # get length
                         | preop_not prefix_expression
                         | 'inherit' prefix_expression ':' class_expression
                         | '+' prefix_expression
@@ -56,7 +70,7 @@ prefix_expression       : postfix_expression
 postfix_expression      : unit_expression
                         | postfix_expression '[' expression ']'
                         | postfix_expression '.' identifier
-                        | postfix_expression unit_expression
+                        | postfix_expression unit_expression            # function calling with exactly one argument
                         | postfix_expression '(' expression_list ')'
                         | postfix_expression '(' ')'
                         ;
@@ -68,7 +82,7 @@ unit_expression         : identifier
                         | 'true'
                         | 'false'
                         | 'nil'
-                        | '...'
+                        | '...'             # get variable arguments
                         | '(' expression_list ')'
                         | '(' expression ')'
                         | array_expression
@@ -212,7 +226,7 @@ local_statement         : 'local' identifier expression
 
 comprehension_stuff     : pattern_list keyword_in expression_list
                         | pattern_list keyword_in '...'
-                        | pattern '=' expression ',' expression optional(',' expression)
+                        | pattern '=' expression ',' expression optional(',' expression)   # example: [i | i = 0, 10];
                         | let_statement
                         | expression_statement
 

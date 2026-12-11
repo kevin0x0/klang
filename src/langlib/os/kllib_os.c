@@ -11,9 +11,12 @@
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
+#include <sys/time.h>
 
 
 static KlException os_clock(KlState* state);
+static KlException os_time(KlState* state);
+static KlException os_sleep(KlState* state);
 static KlException os_getenv(KlState* state);
 static KlException os_execve(KlState* state);
 static KlException os_fork(KlState* state);
@@ -32,6 +35,36 @@ static KlException os_clock(KlState* state) {
   KLAPI_PROTECT(klapi_checkstack(state, 1));
   klapi_pushfloat(state, klcast(KlFloat, clock()) / klcast(KlFloat, CLOCKS_PER_SEC));
   return klapi_return(state, 1);
+}
+
+/* wall clock time in seconds (fractional) */
+static KlException os_time(KlState* state) {
+  KLAPI_PROTECT(klapi_checkstack(state, 1));
+  struct timeval tv;
+  gettimeofday(&tv, NULL);
+  klapi_pushfloat(state, klcast(KlFloat, tv.tv_sec) + klcast(KlFloat, tv.tv_usec) / 1000000.0);
+  return klapi_return(state, 1);
+}
+
+/* sleep for the given number of seconds (fractional) */
+static KlException os_sleep(KlState* state) {
+  if (klapi_narg(state) != 1)
+    return klapi_throw_internal(state, KL_E_ARGNO, "expected exactly one argument");
+  double secs;
+  if (klvalue_checktype(klapi_access(state, -1), KL_INT))
+    secs = klcast(double, klapi_getint(state, -1));
+  else if (klvalue_checktype(klapi_access(state, -1), KL_FLOAT))
+    secs = klapi_getfloat(state, -1);
+  else
+    return klapi_throw_internal(state, KL_E_TYPE, "expected number, got %s",
+                                klstring_content(klapi_typename(state, klapi_access(state, -1))));
+  if (secs < 0)
+    return klapi_throw_internal(state, KL_E_INVLD, "expected a non-negative number");
+  struct timespec ts;
+  ts.tv_sec = klcast(time_t, secs);
+  ts.tv_nsec = klcast(long, (secs - klcast(double, ts.tv_sec)) * 1000000000.0);
+  nanosleep(&ts, NULL);
+  return klapi_return(state, 0);
 }
 
 static KlException os_getenv(KlState* state) {
@@ -133,6 +166,14 @@ static KlException os_createclass(KlState* state) {
 
   KLAPI_PROTECT(klapi_pushstring(state, "clock"));
   klapi_pushcfunc(state, os_clock);
+  KLAPI_PROTECT(klapi_class_newshared_normal(state, osclass, klapi_getstring(state, -2)));
+
+  KLAPI_PROTECT(klapi_setstring(state, -2, "time"));
+  klapi_setcfunc(state, -1, os_time);
+  KLAPI_PROTECT(klapi_class_newshared_normal(state, osclass, klapi_getstring(state, -2)));
+
+  KLAPI_PROTECT(klapi_setstring(state, -2, "sleep"));
+  klapi_setcfunc(state, -1, os_sleep);
   KLAPI_PROTECT(klapi_class_newshared_normal(state, osclass, klapi_getstring(state, -2)));
 
   KLAPI_PROTECT(klapi_setstring(state, -2, "getenv"));

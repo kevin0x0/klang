@@ -8,6 +8,8 @@
 #include "include/value/klvalue.h"
 #include "include/vm/klexception.h"
 #include "include/vm/klexec.h"
+#include <stdlib.h>
+#include <string.h>
 
 static KlException callable_next(KlState* state);
 static KlException callable_iter(KlState* state);
@@ -21,6 +23,9 @@ static KlException map_indexas(KlState* state);
 static KlException array_push(KlState* state);
 static KlException array_pop(KlState* state);
 static KlException array_resize(KlState* state);
+static KlException array_sort(KlState* state);
+static KlException array_reverse(KlState* state);
+static KlException array_contains(KlState* state);
 
 static KlException type(KlState* state);
 static KlException loadlib(KlState* state);
@@ -162,6 +167,66 @@ static KlException array_resize(KlState* state) {
   return klapi_return(state, 0);
 }
 
+static int array_sort_cmp(const void* a, const void* b) {
+  const KlValue* va = klcast(const KlValue*, a);
+  const KlValue* vb = klcast(const KlValue*, b);
+  if (klvalue_isnumber(va) && klvalue_isnumber(vb)) {
+    KlFloat x = klvalue_getnumber(va);
+    KlFloat y = klvalue_getnumber(vb);
+    return x < y ? -1 : x > y ? 1 : 0;
+  }
+  if (klvalue_isstring(va) && klvalue_isstring(vb)) {
+    return strcmp(klstring_content(klvalue_getobj(va, KlString*)),
+                  klstring_content(klvalue_getobj(vb, KlString*)));
+  }
+  return 0;
+}
+
+static KlException array_sort(KlState* state) {
+  if (klapi_narg(state) != 1)
+    return klapi_throw_internal(state, KL_E_ARGNO, "expected exactly no argument");
+  if (!klapi_checktypeb(state, 0, KL_ARRAY))
+    return klapi_throw_internal(state, KL_E_TYPE, "expected array");
+  KlArray* array = klapi_getarrayb(state, 0);
+  qsort(klarray_raw(array), klarray_size(array), sizeof (KlValue), array_sort_cmp);
+  return klapi_return(state, 0);
+}
+
+static KlException array_reverse(KlState* state) {
+  if (klapi_narg(state) != 1)
+    return klapi_throw_internal(state, KL_E_ARGNO, "expected exactly no argument");
+  if (!klapi_checktypeb(state, 0, KL_ARRAY))
+    return klapi_throw_internal(state, KL_E_TYPE, "expected array");
+  KlArray* array = klapi_getarrayb(state, 0);
+  size_t n = klarray_size(array);
+  KlValue* vals = klarray_raw(array);
+  for (size_t i = 0; i < n / 2; ++i) {
+    KlValue tmp = vals[i];
+    vals[i] = vals[n - 1 - i];
+    vals[n - 1 - i] = tmp;
+  }
+  return klapi_return(state, 0);
+}
+
+static KlException array_contains(KlState* state) {
+  if (klapi_narg(state) != 2)
+    return klapi_throw_internal(state, KL_E_ARGNO, "expected exactly one argument");
+  if (!klapi_checktypeb(state, 0, KL_ARRAY))
+    return klapi_throw_internal(state, KL_E_TYPE, "expected array");
+  KlArray* array = klapi_getarrayb(state, 0);
+  KlValue* target = klapi_accessb(state, 1);
+  size_t n = klarray_size(array);
+  for (size_t i = 0; i < n; ++i) {
+    KlValue* val = klarray_access(array, i);
+    if (klvalue_sametype(val, target) && klvalue_sameinstance(val, target)) {
+      klapi_setbool(state, -1, KL_TRUE);
+      return klapi_return(state, 1);
+    }
+  }
+  klapi_setbool(state, -1, KL_FALSE);
+  return klapi_return(state, 1);
+}
+
 static KlException init_array(KlState* state) {
   KLAPI_PROTECT(klapi_checkstack(state, 2));
   KLAPI_PROTECT(klapi_pushstring(state, "resize"));
@@ -174,6 +239,18 @@ static KlException init_array(KlState* state) {
 
   KLAPI_PROTECT(klapi_setstring(state, -1, "push"));
   klapi_pushcfunc(state, array_push);
+  KLAPI_PROTECT(klapi_class_newshared_method(state, state->common->klclass.phony[KL_ARRAY], klapi_getstring(state, -2)));
+
+  KLAPI_PROTECT(klapi_setstring(state, -2, "sort"));
+  klapi_setcfunc(state, -1, array_sort);
+  KLAPI_PROTECT(klapi_class_newshared_method(state, state->common->klclass.phony[KL_ARRAY], klapi_getstring(state, -2)));
+
+  KLAPI_PROTECT(klapi_setstring(state, -2, "reverse"));
+  klapi_setcfunc(state, -1, array_reverse);
+  KLAPI_PROTECT(klapi_class_newshared_method(state, state->common->klclass.phony[KL_ARRAY], klapi_getstring(state, -2)));
+
+  KLAPI_PROTECT(klapi_setstring(state, -2, "contains"));
+  klapi_setcfunc(state, -1, array_contains);
   KLAPI_PROTECT(klapi_class_newshared_method(state, state->common->klclass.phony[KL_ARRAY], klapi_getstring(state, -2)));
 
   klapi_pop(state, 1);

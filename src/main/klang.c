@@ -278,6 +278,9 @@ static KlException preload(Behaviour* behaviour, KlState* state, BasicTool* btoo
   /* load gc */
   KLAPI_PROTECT(dopreload_helper_loadlib(state, "/gc.so", KLCONFIG_LIBRARY_GC_ENTRYFUNCNAME_QUOTE));
 
+  /* load math */
+  KLAPI_PROTECT(dopreload_helper_loadlib(state, "/math.so", KLCONFIG_LIBRARY_MATH_ENTRYFUNCNAME_QUOTE));
+
   klapi_pop(state, 1);  /* pop corelibpath */
 
   kl_assert(klstack_size(klstate_stack(state)) == 0, "");
