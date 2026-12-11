@@ -2,7 +2,7 @@
 #include "include/parse/klparser_expr.h"
 #include "include/parse/klparser_stmt.h"
 #include "include/parse/klparser_utils.h"
-#include "deps/k/include/array/karray.h"
+#include "include/k/array/karray.h"
 
 static KlAst* parse_new_block(KlParser* parser, KlLex* lex, KlAstExprList* lvals, KlAstStmt* inner_stmt) {
   if (kllex_trymatch(lex, KLTK_ASSIGN)) { /* i = n, m, s */

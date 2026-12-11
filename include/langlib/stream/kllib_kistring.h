@@ -1,6 +1,6 @@
 #ifndef _KLANG_INCLUDE_LANGLIB_STREAM_KLLIB_KISTRING_H_
 #define _KLANG_INCLUDE_LANGLIB_STREAM_KLLIB_KISTRING_H_
-#include "deps/k/include/kio/ki.h"
+#include "include/k/kio/ki.h"
 #include "include/mm/klmm.h"
 #include "include/value/klstring.h"
 

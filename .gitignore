@@ -3,8 +3,8 @@
 *.so
 *.exe
 compile_commands.json
-bin/
-lib/
-obj/
+/bin/
+/lib/
+/obj/
 .cache/
 

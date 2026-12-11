@@ -2,7 +2,7 @@
 #define _KLANG_INCLUDE_CODE_KLCONTBL_H_
 
 #include "include/ast/klast.h"
-#include "deps/k/include/array/karray.h"
+#include "include/k/array/karray.h"
 #include "include/code/klcodeval.h"
 
 typedef struct tagKlConEntry KlConEntry;

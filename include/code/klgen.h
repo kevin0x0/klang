@@ -7,7 +7,7 @@
 #include "include/code/klsymtbl.h"
 #include "include/ast/klast.h"
 #include "include/ast/klstrtbl.h"
-#include "deps/k/include/array/kgarray.h"
+#include "include/k/array/kgarray.h"
 #include <setjmp.h>
 
 

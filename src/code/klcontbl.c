@@ -1,5 +1,5 @@
 #include "include/code/klcontbl.h"
-#include "deps/k/include/array/karray.h"
+#include "include/k/array/karray.h"
 
 #include <limits.h>
 #include <stdlib.h>

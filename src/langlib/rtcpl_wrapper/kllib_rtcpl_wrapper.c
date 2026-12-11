@@ -2,11 +2,11 @@
 #include "include/common/klconfig.h"
 #include "include/misc/klutils.h"
 #include "include/vm/klexception.h"
-#include "deps/k/include/kio/kifile.h"
-#include "deps/k/include/kio/kofile.h"
-#include "deps/k/include/kio/kibuf.h"
-#include "deps/k/include/os_spec/kfs.h"
-#include "deps/k/include/string/kstring.h"
+#include "include/k/kio/kifile.h"
+#include "include/k/kio/kofile.h"
+#include "include/k/kio/kibuf.h"
+#include "include/k/os_spec/kfs.h"
+#include "include/k/string/kstring.h"
 
 static KlException compile_wrapper(KlState* state);
 static KlException evaluate_wrapper(KlState* state);

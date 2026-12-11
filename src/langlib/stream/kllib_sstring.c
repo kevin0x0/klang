@@ -1,4 +1,4 @@
-#include "include/kio/ko.h"
+#include "include/k/kio/ko.h"
 #include "include/klapi.h"
 #include "include/langlib/stream/kllib_kistring.h"
 #include "include/langlib/stream/kllib_kostring.h"

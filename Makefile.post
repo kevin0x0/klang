@@ -5,7 +5,6 @@
 .PHONY: clean create_dir all install
 clean :
 	$(RM) -r $(OBJ_DIR)* $(LIB_DIR)* $(BIN_DIR)*
-	$(MAKE) -C $(DEPS_K_DIR) clean
 
 create_dir :
 	mkdir -p $(OBJ_DIR) $(LIB_DIR) $(BIN_DIR)

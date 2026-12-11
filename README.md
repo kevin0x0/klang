@@ -18,14 +18,7 @@ First, make sure the following tools are available:
 1. gcc or a gcc-compatible compiler toolchain (such as clang), supporting at least the ISO C99 standard.
 2. GNU Make.
 
-Then, clone this repository and initialize the dependent repositories:
-
-```bash
-git submodule init
-git submodule update
-```
-
-If you haven't configured SSH, the clone of the dependent repositories may fail, and you may need to clone them manually.
+Then, clone this repository.
 
 Finally:
 - Windows:

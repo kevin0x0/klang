@@ -3,11 +3,11 @@
 #include "include/value/klcoroutine.h"
 #include "include/vm/klexception.h"
 #include "include/vm/klexec.h"
-#include "deps/k/include/kio/ki.h"
-#include "deps/k/include/kio/kibuf.h"
-#include "deps/k/include/kio/kifile.h"
-#include "deps/k/include/kio/kofile.h"
-#include "deps/k/include/string/kstring.h"
+#include "include/k/kio/ki.h"
+#include "include/k/kio/kibuf.h"
+#include "include/k/kio/kifile.h"
+#include "include/k/kio/kofile.h"
+#include "include/k/string/kstring.h"
 #include <stdarg.h>
 
 #define OPTION_NORMAL    ((unsigned)0)

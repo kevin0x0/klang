@@ -11,9 +11,6 @@ gen_deps() {
       local target='$(OBJ_DIR)'$(echo $list | tr ' ' '\n' | awk '/\.o/{print $1}')
       local source='$(SRC_DIR)'$(echo $list | tr ' ' '\n' | awk '/\.c/{sub(/src\//, ""); print $1}')
       local headers=
-      for header in $(echo $list | tr ': \\' '\n' | awk '/^deps\/k\/.*\.h/{sub(/deps\/k\//, "$(DEPS_K_DIR)"); print $1}'); do
-        headers="$headers "$header
-      done
       for header in $(echo $list | tr ': \\' '\n' | awk '/^include\/.*\.h/{sub(/include\//, "$(INC_DIR)"); print $1}'); do
         headers="$headers "$header
       done
@@ -36,9 +33,6 @@ gen_deps_pic() {
       local target='$(OBJ_DIR)'$(echo $list | tr ' ' '\n' | awk '/\.o/{sub(/\.o/, ".pic.o"); print $1}')
       local source='$(SRC_DIR)'$(echo $list | tr ' ' '\n' | awk '/.*\.c/{sub(/src\//, ""); print $1}')
       local headers=
-      for header in $(echo $list | tr ': \\' '\n' | awk '/^deps\/k\/.*\.h/{sub(/deps\/k\//, "$(DEPS_K_DIR)"); print $1}'); do
-        headers="$headers "$header
-      done
       for header in $(echo $list | tr ': \\' '\n' | awk '/^include\/.*\.h/{sub(/include\//, "$(INC_DIR)"); print $1}'); do
         headers="$headers "$header
       done
@@ -52,12 +46,12 @@ gen_deps_pic() {
 
 cat Makefile.pre > Makefile
 
-gen_deps '-I . -I deps/k/'  ./src/ Makefile '$(CC) $(CFLAGS) -c -o $@ $<'
+gen_deps '-I .'  ./src/ Makefile '$(CC) $(CFLAGS) -c -o $@ $<'
 
 echo -e "\n\n" >> Makefile
 echo "# ==============================SHARED OBJECT==================================" >> Makefile
-for dir in ast code error misc parse langlib; do
-  gen_deps_pic '-I . -I ./deps/k/' ./src/$dir Makefile '$(CC) -fPIC $(CFLAGS) -c -o $@ $<'
+for dir in ast code error misc parse langlib k; do
+  gen_deps_pic '-I .' ./src/$dir Makefile '$(CC) -fPIC $(CFLAGS) -c -o $@ $<'
 done
 
 cat Makefile.post >> Makefile

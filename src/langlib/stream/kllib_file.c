@@ -5,8 +5,8 @@
 #include "include/value/klstate.h"
 #include "include/value/klstring.h"
 #include "include/vm/klexception.h"
-#include "deps/k/include/kio/kifile.h"
-#include "deps/k/include/kio/kofile.h"
+#include "include/k/kio/kifile.h"
+#include "include/k/kio/kofile.h"
 
 
 static KlException ifile_init(KlState* state);

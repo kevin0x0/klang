@@ -2,9 +2,9 @@
 #include "include/parse/kllex.h"
 #include "include/parse/klparser.h"
 #include "include/code/klcode.h"
-#include "deps/k/include/kio/kifile.h"
-#include "deps/k/include/kio/kofile.h"
-#include "deps/k/include/os_spec/kfs.h"
+#include "include/k/kio/kifile.h"
+#include "include/k/kio/kofile.h"
+#include "include/k/os_spec/kfs.h"
 #include <stdarg.h>
 
 #define OPTION_NORMAL   ((unsigned)0)

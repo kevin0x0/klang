@@ -1,6 +1,6 @@
 #ifndef _KLANG_INCLUDE_LANGLIB_STREAM_KLLIB_KOSTRING_H_
 #define _KLANG_INCLUDE_LANGLIB_STREAM_KLLIB_KOSTRING_H_
-#include "deps/k/include/kio/ko.h"
+#include "include/k/kio/ko.h"
 #include "include/langlib/stream/kllib_strbuf.h"
 #include "include/mm/klmm.h"
 

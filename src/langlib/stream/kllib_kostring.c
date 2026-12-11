@@ -1,5 +1,5 @@
 #include "include/langlib/stream/kllib_kostring.h"
-#include "include/kio/ko.h"
+#include "include/k/kio/ko.h"
 #include "include/langlib/stream/kllib_strbuf.h"
 #include "include/misc/klutils.h"
 #include <stdlib.h>

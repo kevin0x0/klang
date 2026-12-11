@@ -17,14 +17,7 @@ klang是一个动态类型脚本语言。本项目实现了：
 1. gcc或者与gcc兼容的编译工具链(比如clang)。并且至少支持ISO C99标准。
 2. GNU Make。
 
-然后克隆此仓库，初始化依赖的仓库
-
-```bash
-git submodule init
-git submodule update
-```
-
-如果你没有配置SSH，那么可能会在克隆依赖仓库时失败，此时你可能需要手动克隆依赖。
+然后克隆此仓库。
 
 最后:
 - Windows

@@ -1,8 +1,8 @@
 #include "include/parse/kllex.h"
 #include "include/common/kltypes.h"
 #include "include/parse/kltokens.h"
-#include "deps/k/include/kio/ki.h"
-#include "deps/k/include/kio/kio_common.h"
+#include "include/k/kio/ki.h"
+#include "include/k/kio/kio_common.h"
 
 #include <stddef.h>
 #include <stdlib.h>

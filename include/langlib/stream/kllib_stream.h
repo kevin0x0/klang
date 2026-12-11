@@ -6,8 +6,8 @@
 #include "include/value/klcfunc.h"
 #include "include/value/klvalue.h"
 #include "include/vm/klexception.h"
-#include "deps/k/include/kio/ki.h"
-#include "deps/k/include/kio/ko.h"
+#include "include/k/kio/ki.h"
+#include "include/k/kio/ko.h"
 #include <stdbool.h>
 
 

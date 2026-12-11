@@ -8,7 +8,7 @@
 #include "include/parse/klcfdarr.h"
 #include "include/parse/klparser_error.h"
 #include "include/parse/klparser_utils.h"
-#include "deps/k/include/array/karray.h"
+#include "include/k/array/karray.h"
 #include "include/parse/kltokens.h"
 
 

@@ -1,5 +1,5 @@
 #include "include/klapi.h"
-#include "deps/k/include/kio/ko.h"
+#include "include/k/kio/ko.h"
 #include "include/langlib/stream/kllib_write.h"
 #include "include/langlib/stream/kllib_stream.h"
 

@@ -18,7 +18,7 @@
 klconfig_library_foreach(KLAPI_LIBENTRY_DECL);
 #undef KLAPI_LIBENTRY_DECL
 #else
-#include "deps/k/include/lib/lib.h"
+#include "include/k/lib/lib.h"
 #endif
 #include <stddef.h>
 

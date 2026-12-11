@@ -8,9 +8,9 @@
 #include "include/vm/klexception.h"
 #include "include/mm/klmm.h"
 #include "include/misc/klutils.h"
-#include "deps/k/include/array/kgarray.h"
-#include "deps/k/include/kio/ki.h"
-#include "deps/k/include/kio/ko.h"
+#include "include/k/array/kgarray.h"
+#include "include/k/kio/ki.h"
+#include "include/k/kio/ko.h"
 
 kgarray_impl(char, KlStringBuf, klstrbuf, pass_val, nonstatic);
 

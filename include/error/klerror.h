@@ -1,8 +1,8 @@
 #ifndef _KLANG_INCLUDE_ERROR_KLERROR_H_
 #define _KLANG_INCLUDE_ERROR_KLERROR_H_
 
-#include "deps/k/include/kio/ki.h"
-#include "deps/k/include/kio/ko.h"
+#include "include/k/kio/ki.h"
+#include "include/k/kio/ko.h"
 
 typedef struct tagKlErrorConfig {
   unsigned tabstop;
