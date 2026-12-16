@@ -369,7 +369,7 @@ bool klast_mustreturn(KlAstStmtList* stmtlist) {
   if (klast_kind(laststmt) == KLAST_STMT_IF) {
     KlAstStmtIf* stmtif = klcast(KlAstStmtIf*, laststmt);
     return klast_mustreturn(stmtif->then_block) &&
-           (!stmtif->else_block || klast_mustreturn(stmtif->else_block));
+           (stmtif->else_block && klast_mustreturn(stmtif->else_block));
   }
   return false;
 }
